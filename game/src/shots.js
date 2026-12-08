@@ -61,7 +61,12 @@ export function stagedState(n) {
     s.banner = { title: 'GOAL!', sub: "Ash 21' — the chant doubles" };
     s.confetti = true;
     s.hero.x = 620; s.hero.y = 480;
-    s.ball = { x: 700, y: 396, vx: 0, vy: 0, held: false, trail: [] };
+    // Ball in the TOP-LEFT corner of the net (goal: x 555-725, y 372-418),
+    // far from keeper Ren (700,430): the old spot (700,396) sat exactly on
+    // Ren's face — the resting ball is drawn AFTER the players, so it read
+    // as a white mask over his mouth/chin. Now it reads at a glance as
+    // "ball already in the net after the goal", touching no player.
+    s.ball = { x: 570, y: 384, vx: 0, vy: 0, held: false, trail: [] };
     s.message = "21' GOAL! Ash scores — Tam slips it through, Ash finishes low. The chant doubles: 6,200 now sing his name.";
   } else if (n === 3) {
     s.phase = 'goal';
