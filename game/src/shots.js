@@ -19,15 +19,18 @@ const OVERRIDES = {
     ren: { x: 700, y: 430, pose: 'stand' },
   },
   3: {
-    ash: { x: 600, y: 555, pose: 'shoot' },
+    // Power shot, untangled: Ash shoots from ~30m (not midfield), Petra is
+    // out on the right wing (clear of the goalmouth), Ren dives 1.4x alone
+    // in front of the goal, Cato shifts left so he never crowds Ash.
+    ash: { x: 500, y: 500, pose: 'shoot' },
     tam: { x: 520, y: 590 },
     elio: { x: 780, y: 570 },
     bryn: { x: 400, y: 650 },
     haldane: { x: 255, y: 742 },
     ilya: { x: 690, y: 540 },
-    petra: { x: 760, y: 470 },
-    cato: { x: 520, y: 520 },
-    ren: { x: 722, y: 424 },
+    petra: { x: 900, y: 500 },
+    cato: { x: 430, y: 545 },
+    ren: { x: 600, y: 425, scale: 1.4 },
   },
   4: {
     // Full-time: away players gather on the open left half of the pitch;
@@ -72,15 +75,15 @@ export function stagedState(n) {
     s.stamina = STAMINA.power68;
     s.banner = { title: 'POWER SHOT!', sub: "Ash 68' — the brace" };
     s.keeperDive = 1;
-    s.hero.x = 600; s.hero.y = 555;
-    // Ball mid-flight into the top corner, with a big gold trail back to
-    // Ash's boot — the trail must read at a glance.
+    s.hero.x = 500; s.hero.y = 500;
+    // Ball in the top-right corner, with a solid gold line arcing from
+    // Ash's boot to the ball — the line passes behind the diving keeper,
+    // so it reads as one clean shot at a glance.
     s.ball = {
-      x: 716, y: 396, vx: 0, vy: 0, held: false,
+      x: 710, y: 388, vx: 0, vy: 0, held: false,
       trail: [
-        { x: 606, y: 548 }, { x: 618, y: 534 }, { x: 630, y: 520 },
-        { x: 642, y: 505 }, { x: 652, y: 490 }, { x: 662, y: 474 },
-        { x: 670, y: 458 }, { x: 682, y: 438 }, { x: 700, y: 416 },
+        { x: 506, y: 496 }, { x: 548, y: 462 }, { x: 600, y: 438 },
+        { x: 640, y: 432 }, { x: 672, y: 408 }, { x: 695, y: 393 },
       ],
     };
     s.message = "48' Ilya levelled for Dusk Harbour. 68' Ash answers — his second. The chant doubles again: 12,400 sing his name.";

@@ -220,6 +220,7 @@ export function playerPositions(s, overrides = {}) {
       ...p,
       x: isHero ? s.hero.x : (o.x ?? p.x),
       y: isHero ? s.hero.y : (o.y ?? p.y),
+      scale: o.scale ?? p.scale,
       pose: o.pose ?? (isHero && s.phase === 'goal' ? 'celebrate' : 'stand'),
       dive: p.id === 'haldane' ? 0 : 0,
     });
@@ -230,6 +231,7 @@ export function playerPositions(s, overrides = {}) {
       ...p,
       x: o.x ?? p.x,
       y: o.y ?? p.y,
+      scale: o.scale ?? p.scale,
       pose: o.pose ?? 'stand',
       dive: p.id === 'ren' ? s.keeperDive : 0,
     });

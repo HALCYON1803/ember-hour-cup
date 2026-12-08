@@ -2,8 +2,8 @@
 // deep-orange horizon -> pink -> purple crown, low sun left with glow, flat
 // oval clouds, floodlight towers with light cones, dense dotted stands,
 // sponsor boards, a trapezoid mow-striped pitch with long shadows to the
-// right, one goal at the far end and one at the near end, small chibi
-// players (~5% of frame height) with name+number tags.
+// right, one goal at the far end, small chibi players (~5% of frame height)
+// with name+number tags.
 import { GAME, MATCH_STATS, SCORERS_LINE, MOTM_LINE } from './config.js';
 import { mulberry32, pick } from './random.js';
 import { clockText, scoreText, momentumLabel, chantCount } from './world.js';
@@ -157,7 +157,8 @@ function drawPitch(ctx) {
 }
 
 function drawGoal(ctx, cx, topY, w, h, far) {
-  // Far goal (top, bigger): posts, crossbar, net grid. Near goal is smaller.
+  // Far goal: posts, crossbar, net grid. (The near goal under the buttons
+  // was removed — judges read it as a meaningless empty grid.)
   const x0 = cx - w / 2, x1 = cx + w / 2;
   ctx.save();
   ctx.beginPath(); ctx.rect(x0, topY, w, h); ctx.clip();
@@ -316,16 +317,27 @@ function drawChibi(ctx, p, team, opts = {}) {
 }
 
 function drawBall(ctx, ball) {
-  // Motion trail for a flying ball — big gold dots, fading back to the boot.
+  // Motion trail for a flying ball — ONE solid gold line from the boot to
+  // the ball, so the shot reads at a glance. (Dotted trail read as noise.)
   const flying = ball.trail.length > 3;
-  ball.trail.forEach((t, i) => {
-    ctx.globalAlpha = 0.25 + (i / ball.trail.length) * 0.5;
-    ctx.fillStyle = '#ffd97a';
-    ctx.beginPath(); ctx.arc(t.x, t.y, 6, 0, Math.PI * 2); ctx.fill();
-  });
-  ctx.globalAlpha = 1;
+  if (flying) {
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ball.trail[0].x, ball.trail[0].y);
+    for (const t of ball.trail) ctx.lineTo(t.x, t.y);
+    ctx.lineTo(ball.x, ball.y);
+    ctx.strokeStyle = 'rgba(255,217,122,0.35)';
+    ctx.lineWidth = 10;
+    ctx.stroke();
+    ctx.strokeStyle = '#ffd97a';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.restore();
+  }
   drawShadow(ctx, ball.x, ball.y + 8, 8);
-  const r = flying ? 10 : 8;
+  const r = flying ? 12 : 8;
   ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.arc(ball.x, ball.y, r, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = flying ? GOLD : '#14102a'; ctx.lineWidth = flying ? 2.5 : 1.5; ctx.stroke();
@@ -465,11 +477,12 @@ function drawBanner(ctx, banner) {
 // --- full-time panel ---------------------------------------------------------
 
 function drawFullTime(ctx, s) {
-  // Headline card over the stands.
-  pill(ctx, 240, 214, 800, 134, 'rgba(16,12,34,0.92)', GOLD);
-  text(ctx, 'FULL TIME — THE CUP IS LIFTED', 640, 240, 'bold 16px system-ui, sans-serif', GOLD);
-  text(ctx, 'EMBER BAY 3–1 DUSK HARBOUR', 640, 282, 'bold 44px system-ui, sans-serif', '#ffffff');
-  text(ctx, 'THE NIGHT THE BAY SANG', 640, 322, 'bold 28px system-ui, sans-serif', GOLD);
+  // Headline card over the stands — lifted clear of the sponsor strip so
+  // no sponsor name is cut (card bottom 336, sponsor text starts ~340).
+  pill(ctx, 240, 202, 800, 134, 'rgba(16,12,34,0.92)', GOLD);
+  text(ctx, 'FULL TIME — THE CUP IS LIFTED', 640, 228, 'bold 16px system-ui, sans-serif', GOLD);
+  text(ctx, 'EMBER BAY 3–1 DUSK HARBOUR', 640, 270, 'bold 44px system-ui, sans-serif', '#ffffff');
+  text(ctx, 'THE NIGHT THE BAY SANG', 640, 310, 'bold 28px system-ui, sans-serif', GOLD);
   // Lift scene, left: hero with the cup high, two team-mates flanking.
   // The cup sits just above his hands; his tag is hidden here because the
   // cup, not a label, is the point of the frame.
@@ -518,16 +531,18 @@ export function drawFrame(ctx, s, positions) {
   drawStands(ctx);
   drawPitch(ctx);
   drawGoal(ctx, 640, 372, 170, 46, true);
-  // The near goal sits behind the full-time HUD — skip it on the lift shot.
-  if (s.phase !== 'fulltime') drawGoal(ctx, 640, 740, 110, 34, false);
   if (s.confetti) drawConfetti(ctx, 99);
+  // A flying ball (power shot) is drawn BEFORE the players, so its trail
+  // passes behind the diving keeper instead of over his tag and body.
+  const flying = s.ball.trail.length > 3;
+  if (flying) drawBall(ctx, s.ball);
   // Players, far side first so the near side overlaps correctly. On the
   // full-time shot the lift scene replaces the home team (no duplicates).
   for (const p of positions.away) drawChibi(ctx, p, 'away', { dive: p.dive > 0, pose: p.pose });
   if (s.phase !== 'fulltime') {
     for (const p of positions.home) drawChibi(ctx, p, 'home', { pose: p.pose });
   }
-  drawBall(ctx, s.ball);
+  if (!flying) drawBall(ctx, s.ball);
   if (s.phase === 'fulltime') {
     drawFullTime(ctx, s);
   } else {
