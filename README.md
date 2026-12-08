@@ -30,6 +30,15 @@ no network. Move with WASD or arrows, **X** passes, **Space** shoots
 (a power shot needs 3/3 momentum), **Shift** dribbles, **R** restarts.
 Or click the PASS / SHOOT / DRIBBLE buttons.
 
+## Self-test (measured, Playwright + Chromium)
+
+21 checks, all pass: kick-off 0–0 00:00 with stamina 96 / chant 3,100;
+5 passes cap momentum at 3; power shot scores Ash 21' (clock jumps to
+21:00, chant doubles to 6,200); weak shot is saved by Ren; Ilya 48'
+levels it 1–1 on schedule; brace Ash 68' makes it 2–1 (chant 12,400,
+stamina 71); Tam 83' seals it 3–1; full time 3–1 with chant 24,800;
+R restarts to kick-off. No page errors, no failed requests.
+
 ## Files
 
 - `game/index.html` — the game shell (1280×800 canvas)
